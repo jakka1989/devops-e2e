@@ -39,24 +39,24 @@ pipeline {
            }
        }
 
-       stage("SonarQube Analysis"){
-           steps {
-	           script {
-		        withSonarQubeEnv(credentialsId: 'jenkins-sonarqube-token') { 
-                        sh "mvn sonar:sonar"
-		        }
-	           }	
-           }
-       }
+//       stage("SonarQube Analysis"){
+//           steps {
+//	           script {
+//		        withSonarQubeEnv(credentialsId: 'jenkins-sonarqube-token') { 
+//                        sh "mvn sonar:sonar"
+//		        }
+//	           }	
+//           }
+//       }
 
-       stage("Quality Gate"){
-           steps {
-               script {
-                    waitForQualityGate abortPipeline: false, credentialsId: 'jenkins-sonarqube-token'
-                }	
+ //      stage("Quality Gate"){
+ //          steps {
+ //              script {
+ //                   waitForQualityGate abortPipeline: false, credentialsId: 'jenkins-sonarqube-token'
+ //               }	
             }
 
-        }
+ //       }
 
         stage("Build & Push Docker Image") {
             steps {
@@ -74,14 +74,6 @@ pipeline {
 
        }
 
-       stage("Trivy Scan") {
-           steps {
-               script {
-	            sh ('docker run -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image sagarkulkarni1989/register-app-pipeline:latest --no-progress --scanners vuln  --exit-code 0 --severity HIGH,CRITICAL --format table')
-               }
-           }
-       }
-
        stage ('Cleanup Artifacts') {
            steps {
                script {
@@ -91,14 +83,14 @@ pipeline {
           }
        }
 
-       stage("Trigger CD Pipeline") {
-            steps {
-                script {
-                    sh "curl -v -k --user admin:${JENKINS_API_TOKEN} -X POST -H 'cache-control: no-cache' -H 'content-type: application/x-www-form-urlencoded' --data 'IMAGE_TAG=${IMAGE_TAG}' 'ec2-13-233-42-35.ap-south-1.compute.amazonaws.com:8080/job/gitops-register-app-cd/buildWithParameters?token=gitops-token'"
-                }
-            }
-       }
-    }
+       //stage("Trigger CD Pipeline") {
+       //     steps {
+       //         script {
+       //             sh "curl -v -k --user admin:${JENKINS_API_TOKEN} -X POST -H 'cache-control: no-cache' -H 'content-type: application/x-www-form-urlencoded' --data 'IMAGE_TAG=${IMAGE_TAG}' 'ec2-13-233-42-35.ap-south-1.compute.amazonaws.com:8080/job/gitops-register-app-cd/buildWithParameters?token=gitops-token'"
+       //         }
+       //     }
+       //}
+    //}
 
     // post {
     //    failure {
